@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cookie Clicker - Nsigma</title>
+  <style>
+    :root {
+      --vert_fonce: #006633;
+      --noir: #000000;
+      --vert: #0A983A;
+      --vert_clair: #4EB164;
+      --background: #F4BC22;
+      --texte: #F4BC22;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--texte);
+      display: grid;
+      grid-template-columns: 250px 1fr 250px;
+      grid-template-rows: 80px 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ===== Auth Screen ===== */
+    #auth-screen {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      color: white;
+    }
+    #auth-screen input {
+      margin: 8px;
+      padding: 10px;
+      width: 220px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    #auth-screen button {
+      margin: 6px;
+      padding: 10px 20px;
+      background: var(--vert);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #auth-message {
+      color: #ff6b6b;
+      margin-top: 12px;
+      min-height: 1.2rem;
+    }
+
+    /* ===== Rest of your existing styles ===== */
+    header {
+      grid-column: 1 / -1;
+      background-color: var(--vert_fonce);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    #auchan-logo {
+      position: absolute;
+      left: 20px;
+      font-weight: bold;
+      font-size: 1.2rem;
+      color: var(--vert_clair);
+    }
+
+    #game-title {
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+
+    .menu {
+      background-color: var(--vert_clair);
+      padding: 20px;
+      border-right: 2px solid var(--noir);
+      overflow-y: auto;
+    }
+
+    .menu h2 {
+      margin-bottom: 15px;
+      color: var(--noir);
+    }
+
+    .menu label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: 600;
+    }
+
+    .menu input[type="range"], .menu input[type="text"] {
+      width: 100%;
+      padding: 6px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .menu button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      background-color: var(--vert);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .menu button:hover {
+      background-color: var(--noir);
+    }
+
+    .game-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 15px;
+    }
+
+    #stats {
+      text-align: center;
+    }
+
+    #cookie-counter {
+      font-size: 2rem;
+      font-weight: bold;
+      color: var(--vert);
+    }
+
+    #cps {
+      font-size: 1.1rem;
+      color: #555;
+      margin-top: 4px;
+    }
+
+    #cookie {
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, #D2B48C, #A0522D);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      font-size: 5rem;
+    }
+
+    #cookie:hover {
+      transform: scale(1.15);
+    }
+
+    #cookie:active {
+      transform: scale(0.85);
+    }
+
+    .upgrades {
+      background-color: var(--vert_clair);
+      padding: 20px;
+      border-left: 2px solid var(--vert);
+      overflow-y: auto;
+    }
+
+    .upgrades h2 {
+      margin-bottom: 15px;
+      color: var(--vert);
+      text-align: center;
+    }
+
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: var(--noir);
+      border-bottom: 1px solid var(--noir);
+      padding-bottom: 4px;
+    }
+
+    .divider {
+      height: 2px;
+      background: var(--vert);
+      margin: 15px 0;
+      border-radius: 2px;
+    }
+
+    .upgrade-item {
+      background-color: white;
+      padding: 12px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      border-left: 4px solid var(--noir);
+    }
+
+    .upgrade-item h3 {
+      margin-bottom: 5px;
+      color: var(--vert_fonce);
+    }
+
+    .upgrade-item p {
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      color: #555;
+    }
+
+    .upgrade-item button {
+      width: 100%;
+      padding: 8px;
+      background-color: var(--noir);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .upgrade-item button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+
+    .upgrade-item button:hover:not(:disabled) {
+      background-color: var(--vert_fonce);
+    }
+  </style>
+</head>
+<body>
+  <!-- Auth Screen -->
+  <div id="auth-screen">
+    <h2>🍪 Cookie Clicker - Login</h2>
+    <input type="text" id="login-username" placeholder="Username" autocomplete="username">
+    <input type="password" id="login-password" placeholder="Password" autocomplete="current-password">
+    <button onclick="login()">Login</button>
+    <button onclick="register()">Register</button>
+    <p id="auth-message"></p>
+  </div>
+
+  <!-- Game (hidden until logged in) -->
+  <header>
+    <div id="auchan-logo">🛒 Auchan</div>
+    <h1 id="game-title">Cookie Clicker - Nsigma</h1>
+  </header>
+
+  <aside class="menu">
+    <h2>⚙️ Réglages</h2>
+    <label for="volume">Volume du son</label>
+    <input type="range" id="volume" min="0" max="1" step="0.1" value="0.7">
+
+    <label for="title-input">Changer le titre</label>
+    <input type="text" id="title-input" placeholder="Nouveau titre">
+
+    <button id="change-title-btn">Appliquer le titre</button>
+    <button id="save-btn">Sauvegarder</button>
+  </aside>
+
+  <main class="game-area">
+    <div id="stats">
+      <div id="cookie-counter">Cookies : 0</div>
+      <div id="cps">Production : 0.0 cookies/sec</div>
+    </div>
+    <div id="cookie">🍪</div>
+  </main>
+
+  <aside class="upgrades">
+    <h2>améliorations</h2>
+
+    <div class="section">
+      <div class="section-title">⚡ Boosters</div>
+      <div class="upgrade-item">
+        <h3>Doubleur de production</h3>
+        <p>×2 la production de tous les producteurs</p>
+        <button onclick="buyBooster()">Acheter (<span id="booster-cost">100</span> cookies)</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="section">
+      <div class="section-title">🏭 Producteurs</div>
+      <div class="upgrade-item">
+        <h3>Ferme à cookies</h3>
+        <p>+1 cookie/sec</p>
+        <button onclick="buyFarm()">Acheter (<span id="farm-cost">15</span> cookies)</button>
+      </div>
+      <div class="upgrade-item">
+        <h3>Usine à cookies</h3>
+        <p>+5 cookies/sec</p>
+        <button onclick="buyFactory()">Acheter (<span id="factory-cost">100</span> cookies)</button>
+      </div>
+    </div>
+  </aside>
+
+  <audio id="click-sound" src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvp66NNEQ1Qp+P0uVwqDkua4/jFaSwKQ5Tf9s2eWwY5h9PsunY4A0OL1/Lap0oEIojR7L2BQgMKdLnl879wLQI7f8ro05xHAg9ultvt0Y9A" preload="auto"></audio>
+
+  <script>
+    // Auth state
+    let authToken = null;
+
+    // Game state
+    let cookies = 0;
+    let farms = 0;
+    let factories = 0;
+    let boosters = 0;
+
+    const baseFarmCost = 15;
+    const baseFactoryCost = 100;
+    const baseBoosterCost = 100;
+
+    const audio = document.getElementById('click-sound');
+    let soundEnabled = true;
+
+    const cookieCounter = document.getElementById('cookie-counter');
+    const cpsDisplay = document.getElementById('cps');
+    const cookieElement = document.getElementById('cookie');
+    const volumeSlider = document.getElementById('volume');
+
+    // Auth UI
+    function showAuth(show) {
+      document.getElementById('auth-screen').style.display = show ? 'flex' : 'none';
+    }
+
+    async function login() {
+      const username = document.getElementById('login-username').value;
+      const password = document.getElementById('login-password').value;
+      const msg = document.getElementById('auth-message');
+      msg.textContent = '';
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          authToken = data.token;
+          await loadGameState();
+          showAuth(false);
+        } else {
+          msg.textContent = data.error || 'Login failed';
+        }
+      } catch (e) {
+        msg.textContent = 'Connection error';
+      }
+    }
+
+    async function register() {
+      const username = document.getElementById('login-username').value;
+      const password = document.getElementById('login-password').value;
+      const msg = document.getElementById('auth-message');
+      msg.textContent = '';
+
+      if (password.length < 6) {
+        msg.textContent = 'Password must be ≥6 characters';
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          msg.textContent = '✅ Account created! Login now.';
+          msg.style.color = 'lightgreen';
+        } else {
+          msg.textContent = data.error || 'Registration failed';
+          msg.style.color = 'red';
+        }
+      } catch (e) {
+        msg.textContent = 'Connection error';
+      }
+    }
+
+    async function saveGameState() {
+      if (!authToken) return;
+      try {
+        await fetch('/api/save', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({ cookies, farms, factories, boosters })
+        });
+      } catch (e) {
+        console.warn('Save failed:', e);
+      }
+    }
+
+    async function loadGameState() {
+      if (!authToken) return;
+      try {
+        const res = await fetch('/api/load', {
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        const data = await res.json();
+        if (res.ok) {
+          cookies = data.cookies || 0;
+          farms = data.farms || 0;
+          factories = data.factories || 0;
+          boosters = data.boosters || 0;
+          updateDisplay();
+        }
+      } catch (e) {
+        console.warn('Load failed:', e);
+      }
+    }
+
+    // Original game logic
+    volumeSlider.addEventListener('input', () => {
+      const vol = parseFloat(volumeSlider.value);
+      audio.volume = vol;
+      soundEnabled = vol > 0;
+    });
+
+    function playSound() {
+      if (soundEnabled) {
+        audio.currentTime = 0;
+        audio.play().catch(e => console.log("Audio play failed:", e));
+      }
+    }
+
+    cookieElement.addEventListener('click', () => {
+      cookies += 1;
+      playSound();
+      updateDisplay();
+    });
+
+    function getCost(base, owned) {
+      return Math.ceil(base * Math.pow(1.15, owned));
+    }
+
+    function buyFarm() {
+      const cost = getCost(baseFarmCost, farms);
+      if (cookies >= cost) {
+        cookies -= cost;
+        farms += 1;
+        playSound();
+        updateDisplay();
+      }
+    }
+
+    function buyFactory() {
+      const cost = getCost(baseFactoryCost, factories);
+      if (cookies >= cost) {
+        cookies -= cost;
+        factories += 1;
+        playSound();
+        updateDisplay();
+      }
+    }
+
+    function buyBooster() {
+      const cost = getCost(baseBoosterCost, boosters);
+      if (cookies >= cost) {
+        cookies -= cost;
+        boosters += 1;
+        playSound();
+        updateDisplay();
+      }
+    }
+
+    function calculateCPS() {
+      const baseCPS = farms * 1 + factories * 5;
+      const multiplier = Math.pow(2, boosters);
+      return baseCPS * multiplier;
+    }
+
+    function updateDisplay() {
+      cookieCounter.textContent = `Cookies : ${Math.floor(cookies)}`;
+      const cps = calculateCPS();
+      cpsDisplay.textContent = `Production : ${cps.toFixed(1)} cookies/sec`;
+
+      document.getElementById('farm-cost').textContent = getCost(baseFarmCost, farms);
+      document.getElementById('factory-cost').textContent = getCost(baseFactoryCost, factories);
+      document.getElementById('booster-cost').textContent = getCost(baseBoosterCost, boosters);
+
+      document.querySelectorAll('.upgrade-item button').forEach((btn, i) => {
+        let cost;
+        if (i === 0) cost = getCost(baseBoosterCost, boosters);
+        else if (i === 1) cost = getCost(baseFarmCost, farms);
+        else if (i === 2) cost = getCost(baseFactoryCost, factories);
+        btn.disabled = cookies < cost;
+      });
+    }
+
+    setInterval(() => {
+      const cps = calculateCPS();
+      cookies += cps / 10;
+      updateDisplay();
+    }, 100);
+
+    document.getElementById('change-title-btn').addEventListener('click', () => {
+      const newTitle = document.getElementById('title-input').value.trim();
+      if (newTitle) {
+        document.getElementById('game-title').textContent = newTitle;
+      }
+    });
+
+    document.getElementById('save-btn').addEventListener('click', () => {
+      saveGameState();
+      alert('✅ Game saved!');
+    });
+
+    // Auto-save every 15 seconds
+    setInterval(saveGameState, 15000);
+
+    // Start with auth screen visible
+    showAuth(true);
+  </script>
+</body>
+</html>
